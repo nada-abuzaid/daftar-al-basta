@@ -65,6 +65,46 @@ export async function createCustomerAction(
 
   const { userId, supabase } = await requireUser();
 
+  const phone = emptyToNull(parsed.data.phone);
+
+  if (!phone) {
+    return {
+      success: false,
+      fieldErrors: {
+        phone: 'رقم الجوال مطلوب.',
+      },
+    };
+  }
+
+  const { data: existingCustomers, error: existingCustomerError } =
+    await supabase
+      .from('customers')
+      .select('id')
+      .eq('owner_id', userId)
+      .eq('phone', phone)
+      .limit(1);
+
+  if (existingCustomerError) {
+    console.error(
+      'Failed to check duplicate customer phone:',
+      existingCustomerError,
+    );
+
+    return {
+      success: false,
+      message: 'حدث خطأ أثناء التحقق من رقم الجوال. حاول مرة أخرى.',
+    };
+  }
+
+  if (existingCustomers && existingCustomers.length > 0) {
+    return {
+      success: false,
+      fieldErrors: {
+        phone: 'رقم الجوال مسجل لزبون آخر.',
+      },
+    };
+  }
+
   const generatedPassword = generateCustomerPassword();
 
   const passwordHash = await bcrypt.hash(generatedPassword, 12);

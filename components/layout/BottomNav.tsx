@@ -1,11 +1,11 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Home, Users, Plus, CreditCard, Inbox } from "lucide-react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home, Users, Plus, CreditCard, Inbox } from 'lucide-react';
 
-import { messages } from "@/lib/messages/ar";
-import { Icon } from "@/components/ui/Icon";
+import { messages } from '@/lib/messages/ar';
+import { Icon } from '@/components/ui/Icon';
 
 type BottomNavProps = {
   pendingRequestsCount?: number;
@@ -24,9 +24,9 @@ export function BottomNav({ pendingRequestsCount = 0 }: BottomNavProps) {
         <Link
           href="/dashboard"
           className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition ${
-            isActive("/dashboard")
-              ? "text-blue-600"
-              : "text-slate-400 hover:text-slate-700"
+            isActive('/dashboard')
+              ? 'text-blue-600'
+              : 'text-slate-400 hover:text-slate-700'
           }`}
         >
           <Icon icon={Home} size={22} />
@@ -37,9 +37,9 @@ export function BottomNav({ pendingRequestsCount = 0 }: BottomNavProps) {
         <Link
           href="/customers"
           className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition ${
-            isActive("/customers")
-              ? "text-blue-600"
-              : "text-slate-400 hover:text-slate-700"
+            isActive('/customers')
+              ? 'text-blue-600'
+              : 'text-slate-400 hover:text-slate-700'
           }`}
         >
           <Icon icon={Users} size={22} />
@@ -56,14 +56,14 @@ export function BottomNav({ pendingRequestsCount = 0 }: BottomNavProps) {
             <Icon icon={Plus} size={24} />
           </Link>
         </div>
-
+        
         {/* الدفعات */}
         <Link
-          href="/customers"
+          href="/payments"
           className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition ${
-            isActive("/customers")
-              ? "text-blue-600"
-              : "text-slate-400 hover:text-slate-700"
+            isActive('/payments')
+              ? 'text-blue-600'
+              : 'text-slate-400 hover:text-slate-700'
           }`}
         >
           <Icon icon={CreditCard} size={22} />
@@ -74,16 +74,16 @@ export function BottomNav({ pendingRequestsCount = 0 }: BottomNavProps) {
         <Link
           href="/payment-requests"
           className={`relative flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-semibold transition ${
-            isActive("/payment-requests")
-              ? "text-blue-600"
-              : "text-slate-400 hover:text-slate-700"
+            isActive('/payment-requests')
+              ? 'text-blue-600'
+              : 'text-slate-400 hover:text-slate-700'
           }`}
         >
           <span className="relative">
             <Icon icon={Inbox} size={22} />
             {pendingRequestsCount > 0 ? (
               <span className="absolute -left-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-bold text-white ring-2 ring-white">
-                {pendingRequestsCount > 99 ? "99+" : pendingRequestsCount}
+                {pendingRequestsCount > 99 ? '99+' : pendingRequestsCount}
               </span>
             ) : null}
           </span>

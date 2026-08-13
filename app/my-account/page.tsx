@@ -1,6 +1,15 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Wallet, ShoppingBag, CreditCard, Send, Clock, CircleCheck, CircleX, Inbox } from 'lucide-react';
+import {
+  Wallet,
+  ShoppingBag,
+  CreditCard,
+  Send,
+  Clock,
+  CircleCheck,
+  CircleX,
+  Inbox,
+} from 'lucide-react';
 
 import { getCustomerSession } from '@/lib/customer-session';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -91,12 +100,15 @@ export default async function MyAccountPage() {
   return (
     <div className="mx-auto max-w-3xl p-4">
       {/* ترحيب */}
-      <div className="mb-4">
-        <h1 className="text-xl font-bold text-slate-900">
-          مرحبًا، {customer.name}
+      <div className="mb-5 rounded-2xl border border-blue-100 bg-white p-4 shadow-sm">
+        <p className="text-sm font-medium text-blue-600">أهلًا بك</p>
+
+        <h1 className="mt-1 text-xl font-bold text-slate-900">
+          {customer.name}
         </h1>
-        <p className="mt-0.5 text-sm text-slate-500">
-          تفاصيل مشترياتك ودفعاتك
+
+        <p className="mt-1 text-sm text-slate-500">
+          تابعي مشترياتك ودفعاتك وحالة طلبات الدفع من مكان واحد.
         </p>
       </div>
 

@@ -26,6 +26,11 @@ type CustomerFormProps = {
 export function CustomerForm({ mode, customer }: CustomerFormProps) {
   const [copied, setCopied] = useState(false);
 
+  const [name, setName] = useState(customer?.name ?? '');
+  const [phone, setPhone] = useState(customer?.phone ?? '');
+  const [address, setAddress] = useState(customer?.address ?? '');
+  const [notes, setNotes] = useState(customer?.notes ?? '');
+
   const action =
     mode === 'create'
       ? createCustomerAction
@@ -55,7 +60,9 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
   ) {
     return (
       <div className="space-y-5">
-        <Alert variant="success">تم إنشاء الزبون وتفعيل حسابه بنجاح.</Alert>
+        <Alert variant="success">
+          تم إنشاء الزبون وتفعيل حسابه بنجاح.
+        </Alert>
 
         <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
           <h2 className="text-base font-bold text-slate-900">
@@ -67,9 +74,11 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
           </p>
 
           <div className="mt-4 rounded-xl border border-blue-100 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">كلمة المرور</p>
+            <p className="text-xs font-medium text-slate-500">
+              كلمة المرور
+            </p>
 
-            <div className="mt-2 flex items-start-mt-1 justify-between gap-3">
+            <div className="mt-2 flex items-start justify-between gap-3">
               <code
                 dir="ltr"
                 className="min-w-0 whitespace-nowrap text-[17px] font-bold tracking-wide text-blue-600 sm:text-lg"
@@ -83,7 +92,6 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
                 className="-mt-1 flex h-9 shrink-0 items-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
               >
                 <Icon icon={copied ? Check : Copy} size={16} />
-
                 {copied ? 'تم النسخ' : 'نسخ'}
               </button>
             </div>
@@ -120,7 +128,8 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
       <Input
         name="name"
         label={messages.customers.name}
-        defaultValue={customer?.name ?? ''}
+        value={name}
+        onChange={(event) => setName(event.target.value)}
         required
         error={state?.fieldErrors?.name}
       />
@@ -128,7 +137,8 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
       <Input
         name="phone"
         label={messages.customers.phone}
-        defaultValue={customer?.phone ?? ''}
+        value={phone}
+        onChange={(event) => setPhone(event.target.value)}
         type="tel"
         dir="ltr"
         className="text-left"
@@ -138,14 +148,16 @@ export function CustomerForm({ mode, customer }: CustomerFormProps) {
       <Input
         name="address"
         label={messages.customers.address}
-        defaultValue={customer?.address ?? ''}
+        value={address}
+        onChange={(event) => setAddress(event.target.value)}
         error={state?.fieldErrors?.address}
       />
 
       <Textarea
         name="notes"
         label={messages.customers.notes}
-        defaultValue={customer?.notes ?? ''}
+        value={notes}
+        onChange={(event) => setNotes(event.target.value)}
         error={state?.fieldErrors?.notes}
       />
 
