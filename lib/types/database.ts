@@ -41,6 +41,7 @@ export type Database = {
         Row: {
           id: string;
           password_hash: string | null;
+          password_encrypted: string | null;
           login_enabled: boolean;
           owner_id: string;
           name: string;
@@ -55,6 +56,7 @@ export type Database = {
         Insert: {
           id?: string;
           password_hash?: string | null;
+          password_encrypted?: string | null;
           login_enabled?: boolean;
           owner_id: string;
           name: string;
@@ -69,6 +71,7 @@ export type Database = {
         Update: {
           id?: string;
           password_hash?: string | null;
+          password_encrypted?: string | null;
           login_enabled?: boolean;
           owner_id?: string;
           name?: string;

@@ -4,7 +4,8 @@ import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-
+import { encryptCustomerPassword } from '@/lib/customer-password-crypto';
+import { decryptCustomerPassword } from '@/lib/customer-password-crypto';
 import { getActiveCustomerForOwner, logActivity } from '@/lib/actions/helpers';
 import { requireUser } from '@/lib/auth';
 import { messages } from '@/lib/messages/ar';
@@ -109,6 +110,8 @@ export async function createCustomerAction(
 
   const passwordHash = await bcrypt.hash(generatedPassword, 12);
 
+  const passwordEncrypted = encryptCustomerPassword(generatedPassword);
+
   const { data, error } = await supabase
     .from('customers')
     .insert({
@@ -124,6 +127,7 @@ export async function createCustomerAction(
 
       password_hash: passwordHash,
       login_enabled: true,
+      password_encrypted: passwordEncrypted,
     })
     .select('id, name')
     .single();
@@ -268,4 +272,59 @@ export async function archiveCustomerAction(
   revalidatePath('/dashboard');
 
   redirect('/customers');
+}
+
+export async function getCustomerPasswordAction(
+  customerId: string,
+): Promise<
+  | { success: true; password: string }
+  | { success: false; message: string }
+> {
+  const { userId, supabase } = await requireUser();
+
+  const { data: customer, error } = await supabase
+    .from('customers')
+    .select('id, password_encrypted, login_enabled')
+    .eq('id', customerId)
+    .eq('owner_id', userId)
+    .maybeSingle();
+
+  if (error || !customer) {
+    return {
+      success: false,
+      message: 'تعذر العثور على حساب الزبون.',
+    };
+  }
+
+  if (!customer.login_enabled) {
+    return {
+      success: false,
+      message: 'حساب الدخول غير مفعّل لهذا الزبون.',
+    };
+  }
+
+  if (!customer.password_encrypted) {
+    return {
+      success: false,
+      message: 'كلمة المرور غير متاحة لهذا الحساب.',
+    };
+  }
+
+  try {
+    const password = decryptCustomerPassword(
+      customer.password_encrypted,
+    );
+
+    return {
+      success: true,
+      password,
+    };
+  } catch (error) {
+    console.error('Failed to decrypt customer password:', error);
+
+    return {
+      success: false,
+      message: 'تعذر عرض كلمة المرور.',
+    };
+  }
 }

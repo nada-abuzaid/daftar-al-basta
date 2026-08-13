@@ -1,6 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ShoppingCart, CreditCard, Pencil, ShoppingBag, Wallet, User } from 'lucide-react';
+import {
+  ShoppingCart,
+  CreditCard,
+  Pencil,
+  ShoppingBag,
+  Wallet,
+  User,
+} from 'lucide-react';
 
 import { PageContainer } from '@/components/layout/PageContainer';
 import { WhatsAppButton } from '@/components/whatsapp/WhatsAppButton';
@@ -21,6 +28,7 @@ import {
 } from '@/lib/queries/customers';
 import { formatCurrency, formatDate } from '@/lib/utils/format';
 import { buildWhatsAppStatement } from '@/lib/utils/whatsapp';
+import { CustomerPasswordCard } from '@/components/customers/CustomerPasswordCard';
 
 type CustomerDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -113,7 +121,14 @@ export default async function CustomerDetailPage({
         </h2>
 
         {customer.login_enabled && customer.password_hash ? (
-          <Alert variant="success">هذا الزبون لديه حساب دخول مفعّل.</Alert>
+          <div className="space-y-3">
+            <Alert variant="success">هذا الزبون لديه حساب دخول مفعّل.</Alert>
+
+            <CustomerPasswordCard
+              customerId={customer.id}
+              hasStoredPassword={Boolean(customer.password_encrypted)}
+            />
+          </div>
         ) : (
           <CustomerAccountForm
             customerId={customer.id}
