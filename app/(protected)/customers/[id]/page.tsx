@@ -30,6 +30,7 @@ import {
 import { formatCurrency, formatDate } from '@/lib/utils/format';
 import { buildWhatsAppStatement } from '@/lib/utils/whatsapp';
 import { CustomerPasswordCard } from '@/components/customers/CustomerPasswordCard';
+import { DeletePurchaseButton } from '@/components/transactions/DeletePurchaseButton';
 
 type CustomerDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -213,6 +214,17 @@ export default async function CustomerDetailPage({
                         {purchase.notes}
                       </p>
                     ) : null}
+                    <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3">
+                      <Link
+                        href={`/customers/${customer.id}/purchase/${purchase.id}/edit`}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-100"
+                      >
+                        <Icon icon={Pencil} size={14} />
+                        تعديل
+                      </Link>
+
+                      <DeletePurchaseButton purchaseId={purchase.id} />
+                    </div>
                   </div>
                   <p className="font-bold text-amber-600">
                     {formatCurrency(purchase.total_amount)}

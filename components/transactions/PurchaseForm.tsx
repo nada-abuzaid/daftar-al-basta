@@ -1,9 +1,17 @@
 'use client';
 
 import { useActionState } from 'react';
+
 import { formatDisplayPhone } from '@/lib/utils/phone';
-import { createPurchaseAction } from '@/lib/actions/purchases';
-import type { ActionResult } from '@/lib/types/database';
+import {
+  createPurchaseAction,
+  updatePurchaseAction,
+} from '@/lib/actions/purchases';
+
+import type {
+  ActionResult,
+  Purchase,
+} from '@/lib/types/database';
 
 type CustomerOption = {
   id: string;
@@ -14,6 +22,8 @@ type CustomerOption = {
 type PurchaseFormProps = {
   customers: CustomerOption[];
   defaultCustomerId?: string;
+  mode?: 'create' | 'edit';
+  purchase?: Purchase;
 };
 
 const initialState: ActionResult = {
@@ -23,28 +33,33 @@ const initialState: ActionResult = {
 export function PurchaseForm({
   customers,
   defaultCustomerId,
+  mode = 'create',
+  purchase,
 }: PurchaseFormProps) {
-  const [state, formAction, pending] = useActionState(
-    createPurchaseAction,
-    initialState,
-  );
+  const action =
+    mode === 'edit' && purchase
+      ? updatePurchaseAction.bind(null, purchase.id)
+      : createPurchaseAction;
+
+  const [state, formAction, pending] =
+    useActionState(action, initialState);
 
   return (
     <form action={formAction} className="space-y-4">
       <div>
-        <label
-          htmlFor="customer_id"
-          className="mb-2 block text-sm font-semibold text-slate-800"
-        >
+        <label className="mb-2 block text-sm font-semibold text-slate-800">
           الزبون
         </label>
 
         <select
-          id="customer_id"
           name="customer_id"
           required
-          defaultValue={defaultCustomerId ?? ''}
-          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          defaultValue={
+            purchase?.customer_id ??
+            defaultCustomerId ??
+            ''
+          }
+          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-blue-500"
         >
           <option value="" disabled>
             اختر الزبون
@@ -53,7 +68,9 @@ export function PurchaseForm({
           {customers.map((customer) => (
             <option key={customer.id} value={customer.id}>
               {customer.name}
-              {customer.phone ? ` — ${formatDisplayPhone(customer.phone)}` : ''}
+              {customer.phone
+                ? ` — ${formatDisplayPhone(customer.phone)}`
+                : ''}
             </option>
           ))}
         </select>
@@ -66,19 +83,16 @@ export function PurchaseForm({
       </div>
 
       <div>
-        <label
-          htmlFor="item_name"
-          className="mb-2 block text-sm font-semibold text-slate-800"
-        >
+        <label className="mb-2 block text-sm font-semibold text-slate-800">
           اسم البضاعة
         </label>
 
         <input
-          id="item_name"
           name="item_name"
           required
+          defaultValue={purchase?.item_name ?? ''}
           placeholder="مثال: فلفل أسود"
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
         />
 
         {state.fieldErrors?.item_name ? (
@@ -87,23 +101,21 @@ export function PurchaseForm({
           </p>
         ) : null}
       </div>
+
       <div>
-        <label
-          htmlFor="total_amount"
-          className="mb-2 block text-sm font-semibold text-slate-800"
-        >
+        <label className="mb-2 block text-sm font-semibold text-slate-800">
           المبلغ الإجمالي
         </label>
 
         <div className="relative">
           <input
-            id="total_amount"
             name="total_amount"
             type="number"
             min="0.01"
             step="0.01"
             required
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 pl-12 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            defaultValue={purchase?.total_amount ?? ''}
+            className="w-full rounded-xl border border-slate-200 px-4 py-3 pl-12 text-sm outline-none focus:border-blue-500"
           />
 
           <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500">
@@ -119,37 +131,40 @@ export function PurchaseForm({
       </div>
 
       <div>
-        <label
-          htmlFor="purchase_date"
-          className="mb-2 block text-sm font-semibold text-slate-800"
-        >
+        <label className="mb-2 block text-sm font-semibold text-slate-800">
           تاريخ الشراء
         </label>
 
         <input
-          id="purchase_date"
           name="purchase_date"
           type="date"
-          defaultValue={new Date().toISOString().slice(0, 10)}
           required
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          defaultValue={
+            purchase?.purchase_date
+              ? purchase.purchase_date.slice(0, 10)
+              : new Date().toISOString().slice(0, 10)
+          }
+          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
         />
+
+        {state.fieldErrors?.purchase_date ? (
+          <p className="mt-1 text-sm text-red-600">
+            {state.fieldErrors.purchase_date}
+          </p>
+        ) : null}
       </div>
 
       <div>
-        <label
-          htmlFor="notes"
-          className="mb-2 block text-sm font-semibold text-slate-800"
-        >
+        <label className="mb-2 block text-sm font-semibold text-slate-800">
           ملاحظات
         </label>
 
         <textarea
-          id="notes"
           name="notes"
           rows={3}
+          defaultValue={purchase?.notes ?? ''}
           placeholder="ملاحظات اختيارية"
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-blue-500"
         />
       </div>
 
@@ -162,9 +177,13 @@ export function PurchaseForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60"
+        className="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white disabled:opacity-60"
       >
-        {pending ? 'جاري الحفظ...' : 'حفظ الشراء'}
+        {pending
+          ? 'جاري الحفظ...'
+          : mode === 'edit'
+            ? 'حفظ التعديلات'
+            : 'حفظ'}
       </button>
     </form>
   );
