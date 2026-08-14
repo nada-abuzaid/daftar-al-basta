@@ -1,32 +1,39 @@
-export function normalizePhoneForWhatsApp(
+export function normalizeWhatsAppPhone(
   phone: string | null | undefined,
 ): string | null {
-  if (!phone?.trim()) {
+  if (!phone) {
     return null;
   }
 
-  let cleaned = phone.replace(/[\s\-+]/g, "");
+  const cleaned = phone.replace(/\D/g, '');
 
-  if (cleaned.startsWith("0")) {
-    cleaned = `970${cleaned.slice(1)}`;
+  // أرقام مخزنة بصيغة دولية 970
+  if (/^9705[69]\d{7}$/.test(cleaned)) {
+    return cleaned;
   }
 
-  if (!cleaned.startsWith("970")) {
-    return null;
+  // أرقام مخزنة بصيغة دولية 972
+  if (/^9725[69]\d{7}$/.test(cleaned)) {
+    return cleaned;
   }
 
-  if (!/^\d+$/.test(cleaned) || cleaned.length < 11) {
-    return null;
+  // الصيغة المحلية القديمة مثل 0591234567 أو 0561234567
+  if (/^05[69]\d{7}$/.test(cleaned)) {
+    return `970${cleaned.slice(1)}`;
   }
 
-  return cleaned;
+  return null;
 }
 
-export function getWhatsAppUrl(phone: string | null | undefined, message: string): string | null {
-  const normalized = normalizePhoneForWhatsApp(phone);
-  if (!normalized) {
+export function getWhatsAppUrl(
+  phone: string | null | undefined,
+  message: string,
+): string | null {
+  const normalizedPhone = normalizeWhatsAppPhone(phone);
+
+  if (!normalizedPhone) {
     return null;
   }
 
-  return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
 }
