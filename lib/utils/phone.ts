@@ -66,5 +66,5 @@ export function getSmsUrl(
     return null;
   }
 
-  return `sms:+${normalizedPhone}?body=${encodeURIComponent(message)}`;
+  return `smsto:+${normalizedPhone}?body=${encodeURIComponent(message)}`;
 }
