@@ -1,26 +1,29 @@
-import Link from "next/link";
-import { Suspense } from "react";
-import { UserPlus, Users } from "lucide-react";
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { UserPlus, Users } from 'lucide-react';
 
-import { CustomerSearch } from "@/components/customers/CustomerSearch";
-import { PageContainer } from "@/components/layout/PageContainer";
-import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Spinner } from "@/components/ui/Spinner";
-import { Icon } from "@/components/ui/Icon";
-import { requireUser } from "@/lib/auth";
-import { messages } from "@/lib/messages/ar";
+import { CustomerSearch } from '@/components/customers/CustomerSearch';
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Spinner } from '@/components/ui/Spinner';
+import { Icon } from '@/components/ui/Icon';
+import { requireUser } from '@/lib/auth';
+import { messages } from '@/lib/messages/ar';
 import {
   getCustomerBalancesForIds,
   getCustomers,
-} from "@/lib/queries/customers";
-import { formatCurrency } from "@/lib/utils/format";
+} from '@/lib/queries/customers';
+import { formatCurrency } from '@/lib/utils/format';
+import { formatDisplayPhone } from '@/lib/utils/phone';
 
 type CustomersPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
 
-export default async function CustomersPage({ searchParams }: CustomersPageProps) {
+export default async function CustomersPage({
+  searchParams,
+}: CustomersPageProps) {
   const { q } = await searchParams;
   const { userId, supabase } = await requireUser();
   const customers = await getCustomers(supabase, userId, {
@@ -32,7 +35,9 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
     userId,
     customers.map((customer) => customer.id),
   );
-  const balanceMap = new Map(balances.map((row) => [row.id, row.remaining_balance]));
+  const balanceMap = new Map(
+    balances.map((row) => [row.id, row.remaining_balance]),
+  );
 
   return (
     <PageContainer
@@ -69,20 +74,27 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
 
             return (
               <Link key={customer.id} href={`/customers/${customer.id}`}>
-                <Card interactive className="transition hover:border-blue-200 hover:shadow-md">
+                <Card
+                  interactive
+                  className="transition hover:border-blue-200 hover:shadow-md"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-slate-900">{customer.name}</p>
+                      <p className="font-semibold text-slate-900">
+                        {customer.name}
+                      </p>
                       {customer.phone ? (
                         <p className="text-sm text-slate-500" dir="ltr">
-                          {customer.phone}
+                          {formatDisplayPhone(customer.phone)}
                         </p>
                       ) : null}
                     </div>
                     <div className="text-left">
-                      <p className="text-xs text-slate-500">{messages.customers.balance}</p>
+                      <p className="text-xs text-slate-500">
+                        {messages.customers.balance}
+                      </p>
                       <p
-                        className={`font-bold ${balance > 0 ? "text-amber-600" : "text-emerald-600"}`}
+                        className={`font-bold ${balance > 0 ? 'text-amber-600' : 'text-emerald-600'}`}
                       >
                         {formatCurrency(balance)}
                       </p>

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useActionState } from "react";
-
-import { createPurchaseAction } from "@/lib/actions/purchases";
-import type { ActionResult } from "@/lib/types/database";
+import { useActionState } from 'react';
+import { formatDisplayPhone } from '@/lib/utils/phone';
+import { createPurchaseAction } from '@/lib/actions/purchases';
+import type { ActionResult } from '@/lib/types/database';
 
 type CustomerOption = {
   id: string;
@@ -43,7 +43,7 @@ export function PurchaseForm({
           id="customer_id"
           name="customer_id"
           required
-          defaultValue={defaultCustomerId ?? ""}
+          defaultValue={defaultCustomerId ?? ''}
           className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         >
           <option value="" disabled>
@@ -53,7 +53,7 @@ export function PurchaseForm({
           {customers.map((customer) => (
             <option key={customer.id} value={customer.id}>
               {customer.name}
-              {customer.phone ? ` — ${customer.phone}` : ""}
+              {customer.phone ? ` — ${formatDisplayPhone(customer.phone)}` : ''}
             </option>
           ))}
         </select>
@@ -210,7 +210,7 @@ export function PurchaseForm({
         disabled={pending}
         className="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? "جاري الحفظ..." : "حفظ المشترى"}
+        {pending ? 'جاري الحفظ...' : 'حفظ المشترى'}
       </button>
     </form>
   );

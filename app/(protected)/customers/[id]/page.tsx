@@ -20,6 +20,7 @@ import { requireUser } from '@/lib/auth';
 import { messages } from '@/lib/messages/ar';
 import { getProfile } from '@/lib/queries/dashboard';
 import { CustomerAccountForm } from '@/components/customers/CustomerAccountForm';
+import { formatDisplayPhone } from '@/lib/utils/phone';
 import {
   getCustomerBalance,
   getCustomerById,
@@ -96,7 +97,7 @@ export default async function CustomerDetailPage({
           {customer.phone ? (
             <div className="flex justify-between gap-3">
               <dt className="text-slate-500">{messages.customers.phone}</dt>
-              <dd dir="ltr">{customer.phone}</dd>
+              <dd dir="ltr">{formatDisplayPhone(customer.phone)}</dd>
             </div>
           ) : null}
           {customer.address ? (
@@ -132,7 +133,7 @@ export default async function CustomerDetailPage({
         ) : (
           <CustomerAccountForm
             customerId={customer.id}
-            defaultPhone={customer.phone}
+            defaultPhone={formatDisplayPhone(customer.phone)}
           />
         )}
       </Card>
@@ -173,7 +174,10 @@ export default async function CustomerDetailPage({
             <Icon icon={CreditCard} size={16} />
             {messages.customerDetail.addPayment}
           </Link>
-          <WhatsAppButton phone={customer.phone} message={whatsappMessage} />
+          <WhatsAppButton
+            phone={formatDisplayPhone(customer.phone)}
+            message={whatsappMessage}
+          />
           <Link
             href={`/customers/${customer.id}/edit`}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"

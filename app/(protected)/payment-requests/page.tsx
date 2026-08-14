@@ -12,6 +12,7 @@ import {
   rejectPaymentRequestAction,
 } from '@/lib/actions/payment-requests';
 import { formatCurrency, formatDate } from '@/lib/utils/format';
+import { formatDisplayPhone } from '@/lib/utils/phone';
 
 export default async function PaymentRequestsPage() {
   const { userId, supabase } = await requireUser();
@@ -92,7 +93,7 @@ export default async function PaymentRequestsPage() {
                           dir="ltr"
                           className="mt-0.5 text-left text-sm text-slate-500"
                         >
-                          {customer.phone}
+                          {formatDisplayPhone(customer.phone)}
                         </p>
                       ) : null}
 

@@ -37,3 +37,21 @@ export function getWhatsAppUrl(
 
   return `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`;
 }
+
+export function formatDisplayPhone(phone: string | null | undefined): string {
+  if (!phone) {
+    return '—';
+  }
+
+  const cleaned = phone.replace(/\D/g, '');
+
+  if (/^9705[69]\d{7}$/.test(cleaned)) {
+    return `+970 ${cleaned.slice(3, 5)} ${cleaned.slice(5, 8)} ${cleaned.slice(8)}`;
+  }
+
+  if (/^9725[69]\d{7}$/.test(cleaned)) {
+    return `+972 ${cleaned.slice(3, 5)} ${cleaned.slice(5, 8)} ${cleaned.slice(8)}`;
+  }
+
+  return phone;
+}

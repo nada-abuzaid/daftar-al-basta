@@ -1,13 +1,14 @@
-import Link from "next/link";
-import { Users } from "lucide-react";
+import Link from 'next/link';
+import { Users } from 'lucide-react';
 
-import { PageContainer } from "@/components/layout/PageContainer";
-import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
-import { requireUser } from "@/lib/auth";
-import { messages } from "@/lib/messages/ar";
-import { getCustomers } from "@/lib/queries/customers";
+import { PageContainer } from '@/components/layout/PageContainer';
+import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Icon } from '@/components/ui/Icon';
+import { requireUser } from '@/lib/auth';
+import { messages } from '@/lib/messages/ar';
+import { getCustomers } from '@/lib/queries/customers';
+import { formatDisplayPhone } from '@/lib/utils/phone';
 
 export default async function ArchivedCustomersPage() {
   const { userId, supabase } = await requireUser();
@@ -36,7 +37,7 @@ export default async function ArchivedCustomersPage() {
                 <p className="font-semibold text-slate-900">{customer.name}</p>
                 {customer.phone ? (
                   <p className="text-sm text-slate-500" dir="ltr">
-                    {customer.phone}
+                    {formatDisplayPhone(customer.phone)}
                   </p>
                 ) : null}
               </Card>
