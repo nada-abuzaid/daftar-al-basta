@@ -68,7 +68,7 @@ export default async function CustomersPage({
       {customers.length === 0 ? (
         <EmptyState title={messages.customers.empty} />
       ) : (
-        <div className="space-y-2">
+        <div className="flex flex-col gap-3">
           {customers.map((customer) => {
             const balance = Number(balanceMap.get(customer.id) ?? 0);
 
@@ -80,11 +80,14 @@ export default async function CustomersPage({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-semibold text-slate-900">
+                      <p className="text-right font-semibold text-slate-900">
                         {customer.name}
                       </p>
                       {customer.phone ? (
-                        <p className="text-sm text-slate-500" dir="ltr">
+                        <p
+                          dir="ltr"
+                          className="ml-auto w-fit whitespace-nowrap text-right text-sm text-slate-500"
+                        >
                           {formatDisplayPhone(customer.phone)}
                         </p>
                       ) : null}
