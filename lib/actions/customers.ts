@@ -4,13 +4,25 @@ import bcrypt from 'bcryptjs';
 import { randomBytes } from 'crypto';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { encryptCustomerPassword } from '@/lib/customer-password-crypto';
-import { decryptCustomerPassword } from '@/lib/customer-password-crypto';
-import { getActiveCustomerForOwner, logActivity } from '@/lib/actions/helpers';
+
+import {
+  encryptCustomerPassword,
+  decryptCustomerPassword,
+} from '@/lib/customer-password-crypto';
+
+import {
+  getActiveCustomerForOwner,
+  logActivity,
+} from '@/lib/actions/helpers';
+
 import { requireUser } from '@/lib/auth';
 import { messages } from '@/lib/messages/ar';
 import type { ActionResult } from '@/lib/types/database';
 import { customerSchema } from '@/lib/validations/customer';
+
+/* ========================================
+   Helpers
+======================================== */
 
 function mapCustomerFieldErrors(
   issues: { path: PropertyKey[]; message: string }[],
@@ -30,6 +42,7 @@ function mapCustomerFieldErrors(
 
 function emptyToNull(value: string | undefined) {
   const trimmed = value?.trim();
+
   return trimmed ? trimmed : null;
 }
 
@@ -46,12 +59,17 @@ function generateCustomerPassword() {
   return `Basta-${randomPart}`;
 }
 
+/* ========================================
+   Create customer
+======================================== */
+
 export async function createCustomerAction(
   _prevState: ActionResult | null,
   formData: FormData,
 ): Promise<ActionResult> {
   const parsed = customerSchema.safeParse({
     name: formData.get('name'),
+    phone_prefix: formData.get('phone_prefix'),
     phone: formData.get('phone'),
     address: formData.get('address'),
     notes: formData.get('notes'),
@@ -60,30 +78,35 @@ export async function createCustomerAction(
   if (!parsed.success) {
     return {
       success: false,
-      fieldErrors: mapCustomerFieldErrors(parsed.error.issues),
+      fieldErrors: mapCustomerFieldErrors(
+        parsed.error.issues,
+      ),
     };
   }
 
   const { userId, supabase } = await requireUser();
 
-  const phone = emptyToNull(parsed.data.phone);
+  /*
+   * Example:
+   *
+   * prefix = 970
+   * phone  = 591234567
+   *
+   * stored = 970591234567
+   */
+  const phone =
+    `${parsed.data.phone_prefix}${parsed.data.phone}`;
 
-  if (!phone) {
-    return {
-      success: false,
-      fieldErrors: {
-        phone: 'رقم الجوال مطلوب.',
-      },
-    };
-  }
-
-  const { data: existingCustomers, error: existingCustomerError } =
-    await supabase
-      .from('customers')
-      .select('id')
-      .eq('owner_id', userId)
-      .eq('phone', phone)
-      .limit(1);
+  /* Check duplicate phone */
+  const {
+    data: existingCustomers,
+    error: existingCustomerError,
+  } = await supabase
+    .from('customers')
+    .select('id')
+    .eq('owner_id', userId)
+    .eq('phone', phone)
+    .limit(1);
 
   if (existingCustomerError) {
     console.error(
@@ -93,11 +116,15 @@ export async function createCustomerAction(
 
     return {
       success: false,
-      message: 'حدث خطأ أثناء التحقق من رقم الجوال. حاول مرة أخرى.',
+      message:
+        'حدث خطأ أثناء التحقق من رقم الجوال. حاول مرة أخرى.',
     };
   }
 
-  if (existingCustomers && existingCustomers.length > 0) {
+  if (
+    existingCustomers &&
+    existingCustomers.length > 0
+  ) {
     return {
       success: false,
       fieldErrors: {
@@ -106,33 +133,57 @@ export async function createCustomerAction(
     };
   }
 
-  const generatedPassword = generateCustomerPassword();
+  /* Generate customer password */
+  const generatedPassword =
+    generateCustomerPassword();
 
-  const passwordHash = await bcrypt.hash(generatedPassword, 12);
+  const passwordHash = await bcrypt.hash(
+    generatedPassword,
+    12,
+  );
 
-  const passwordEncrypted = encryptCustomerPassword(generatedPassword);
+  const passwordEncrypted =
+    encryptCustomerPassword(generatedPassword);
 
+  /* Create customer */
   const { data, error } = await supabase
     .from('customers')
     .insert({
       owner_id: userId,
+
       name: parsed.data.name,
-      phone: emptyToNull(parsed.data.phone),
-      address: emptyToNull(parsed.data.address),
-      notes: emptyToNull(parsed.data.notes),
+
+      // Full international number
+      phone,
+
+      address: emptyToNull(
+        parsed.data.address,
+      ),
+
+      notes: emptyToNull(
+        parsed.data.notes,
+      ),
 
       statement_token: crypto.randomUUID(),
 
       is_active: true,
 
       password_hash: passwordHash,
+
+      password_encrypted:
+        passwordEncrypted,
+
       login_enabled: true,
-      password_encrypted: passwordEncrypted,
     })
     .select('id, name')
     .single();
 
   if (error || !data) {
+    console.error(
+      'Failed to create customer:',
+      error,
+    );
+
     return {
       success: false,
       message: messages.customers.createError,
@@ -143,7 +194,8 @@ export async function createCustomerAction(
     ownerId: userId,
     customerId: data.id,
     actionType: 'customer_created',
-    description: `تم إنشاء زبون جديد: ${data.name}`,
+    description:
+      `تم إنشاء زبون جديد: ${data.name}`,
   });
 
   revalidatePath('/customers');
@@ -151,11 +203,16 @@ export async function createCustomerAction(
 
   return {
     success: true,
-    message: 'تم إنشاء الزبون وتفعيل حسابه بنجاح.',
+    message:
+      'تم إنشاء الزبون وتفعيل حسابه بنجاح.',
     customerId: data.id,
     generatedPassword,
   };
 }
+
+/* ========================================
+   Update customer
+======================================== */
 
 export async function updateCustomerAction(
   customerId: string,
@@ -164,28 +221,42 @@ export async function updateCustomerAction(
 ): Promise<ActionResult> {
   const parsed = customerSchema.safeParse({
     name: formData.get('name'),
+    phone_prefix: formData.get('phone_prefix'),
     phone: formData.get('phone'),
     address: formData.get('address'),
     notes: formData.get('notes'),
   });
 
+  /*
+   * IMPORTANT:
+   * Don't use parsed.data before checking
+   * parsed.success.
+   */
   if (!parsed.success) {
     return {
       success: false,
-      fieldErrors: mapCustomerFieldErrors(parsed.error.issues),
+      fieldErrors: mapCustomerFieldErrors(
+        parsed.error.issues,
+      ),
     };
   }
 
-  const { userId, supabase } = await requireUser();
+  const { userId, supabase } =
+    await requireUser();
 
-  const existing = await getActiveCustomerForOwner(
-    supabase,
-    customerId,
-    userId,
-    {
-      requireActive: false,
-    },
-  );
+  const phone =
+    `${parsed.data.phone_prefix}${parsed.data.phone}`;
+
+  /* Check customer exists */
+  const existing =
+    await getActiveCustomerForOwner(
+      supabase,
+      customerId,
+      userId,
+      {
+        requireActive: false,
+      },
+    );
 
   if (!existing) {
     return {
@@ -194,22 +265,82 @@ export async function updateCustomerAction(
     };
   }
 
+  /*
+   * Check whether another customer
+   * already uses this number.
+   *
+   * .neq('id', customerId)
+   * means ignore the current customer.
+   */
+  const {
+    data: duplicateCustomers,
+    error: duplicateError,
+  } = await supabase
+    .from('customers')
+    .select('id')
+    .eq('owner_id', userId)
+    .eq('phone', phone)
+    .neq('id', customerId)
+    .limit(1);
+
+  if (duplicateError) {
+    console.error(
+      'Failed to check duplicate customer phone:',
+      duplicateError,
+    );
+
+    return {
+      success: false,
+      message:
+        'حدث خطأ أثناء التحقق من رقم الجوال. حاول مرة أخرى.',
+    };
+  }
+
+  if (
+    duplicateCustomers &&
+    duplicateCustomers.length > 0
+  ) {
+    return {
+      success: false,
+      fieldErrors: {
+        phone: 'رقم الجوال مسجل لزبون آخر.',
+      },
+    };
+  }
+
+  /* Update customer */
   const { error } = await supabase
     .from('customers')
     .update({
       name: parsed.data.name,
-      phone: emptyToNull(parsed.data.phone),
-      address: emptyToNull(parsed.data.address),
-      notes: emptyToNull(parsed.data.notes),
-      updated_at: new Date().toISOString(),
+
+      // Save full international number
+      phone,
+
+      address: emptyToNull(
+        parsed.data.address,
+      ),
+
+      notes: emptyToNull(
+        parsed.data.notes,
+      ),
+
+      updated_at:
+        new Date().toISOString(),
     })
     .eq('id', customerId)
     .eq('owner_id', userId);
 
   if (error) {
+    console.error(
+      'Failed to update customer:',
+      error,
+    );
+
     return {
       success: false,
-      message: messages.customers.updateError,
+      message:
+        messages.customers.updateError,
     };
   }
 
@@ -217,26 +348,35 @@ export async function updateCustomerAction(
     ownerId: userId,
     customerId,
     actionType: 'customer_updated',
-    description: `تم تحديث بيانات الزبون: ${parsed.data.name}`,
+    description:
+      `تم تحديث بيانات الزبون: ${parsed.data.name}`,
   });
 
   revalidatePath('/customers');
-  revalidatePath(`/customers/${customerId}`);
+  revalidatePath(
+    `/customers/${customerId}`,
+  );
   revalidatePath('/dashboard');
 
   redirect(`/customers/${customerId}`);
 }
 
+/* ========================================
+   Archive customer
+======================================== */
+
 export async function archiveCustomerAction(
   customerId: string,
 ): Promise<ActionResult> {
-  const { userId, supabase } = await requireUser();
+  const { userId, supabase } =
+    await requireUser();
 
-  const existing = await getActiveCustomerForOwner(
-    supabase,
-    customerId,
-    userId,
-  );
+  const existing =
+    await getActiveCustomerForOwner(
+      supabase,
+      customerId,
+      userId,
+    );
 
   if (!existing) {
     return {
@@ -249,7 +389,8 @@ export async function archiveCustomerAction(
     .from('customers')
     .update({
       is_active: false,
-      updated_at: new Date().toISOString(),
+      updated_at:
+        new Date().toISOString(),
     })
     .eq('id', customerId)
     .eq('owner_id', userId);
@@ -257,7 +398,8 @@ export async function archiveCustomerAction(
   if (error) {
     return {
       success: false,
-      message: messages.customers.archiveError,
+      message:
+        messages.customers.archiveError,
     };
   }
 
@@ -265,7 +407,8 @@ export async function archiveCustomerAction(
     ownerId: userId,
     customerId,
     actionType: 'customer_archived',
-    description: `تم أرشفة الزبون: ${existing.name}`,
+    description:
+      `تم أرشفة الزبون: ${existing.name}`,
   });
 
   revalidatePath('/customers');
@@ -274,17 +417,33 @@ export async function archiveCustomerAction(
   redirect('/customers');
 }
 
+/* ========================================
+   Get customer password
+======================================== */
+
 export async function getCustomerPasswordAction(
   customerId: string,
 ): Promise<
-  | { success: true; password: string }
-  | { success: false; message: string }
+  | {
+      success: true;
+      password: string;
+    }
+  | {
+      success: false;
+      message: string;
+    }
 > {
-  const { userId, supabase } = await requireUser();
+  const { userId, supabase } =
+    await requireUser();
 
-  const { data: customer, error } = await supabase
+  const {
+    data: customer,
+    error,
+  } = await supabase
     .from('customers')
-    .select('id, password_encrypted, login_enabled')
+    .select(
+      'id, password_encrypted, login_enabled',
+    )
     .eq('id', customerId)
     .eq('owner_id', userId)
     .maybeSingle();
@@ -292,39 +451,47 @@ export async function getCustomerPasswordAction(
   if (error || !customer) {
     return {
       success: false,
-      message: 'تعذر العثور على حساب الزبون.',
+      message:
+        'تعذر العثور على حساب الزبون.',
     };
   }
 
   if (!customer.login_enabled) {
     return {
       success: false,
-      message: 'حساب الدخول غير مفعّل لهذا الزبون.',
+      message:
+        'حساب الدخول غير مفعّل لهذا الزبون.',
     };
   }
 
   if (!customer.password_encrypted) {
     return {
       success: false,
-      message: 'كلمة المرور غير متاحة لهذا الحساب.',
+      message:
+        'كلمة المرور غير متاحة لهذا الحساب.',
     };
   }
 
   try {
-    const password = decryptCustomerPassword(
-      customer.password_encrypted,
-    );
+    const password =
+      decryptCustomerPassword(
+        customer.password_encrypted,
+      );
 
     return {
       success: true,
       password,
     };
   } catch (error) {
-    console.error('Failed to decrypt customer password:', error);
+    console.error(
+      'Failed to decrypt customer password:',
+      error,
+    );
 
     return {
       success: false,
-      message: 'تعذر عرض كلمة المرور.',
+      message:
+        'تعذر عرض كلمة المرور.',
     };
   }
 }
