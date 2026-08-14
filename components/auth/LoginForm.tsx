@@ -1,27 +1,33 @@
-"use client";
+'use client';
 
-import { useActionState } from "react";
+import { useActionState } from 'react';
 
-import { loginAction } from "@/lib/actions/auth";
-import { messages } from "@/lib/messages/ar";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { loginAction } from '@/lib/actions/auth';
+import { messages } from '@/lib/messages/ar';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(loginAction, null);
 
   return (
     <form action={formAction} className="space-y-4">
-      {state?.message ? <Alert variant="error">{state.message}</Alert> : null}
+      {state?.message ? (
+        <Alert variant="error">
+          {state.message}
+        </Alert>
+      ) : null}
 
       <Input
-        name="email"
-        type="email"
-        label={messages.login.email}
-        autoComplete="email"
+        name="identifier"
+        type="text"
+        label="البريد الإلكتروني أو رقم الجوال"
+        placeholder="example@email.com أو 0591234567"
+        autoComplete="username"
+        dir="ltr"
         required
-        error={state?.fieldErrors?.email}
+        error={state?.fieldErrors?.identifier}
       />
 
       <Input
@@ -34,7 +40,9 @@ export function LoginForm() {
       />
 
       <Button type="submit" fullWidth disabled={pending}>
-        {pending ? messages.login.loading : messages.login.submit}
+        {pending
+          ? messages.login.loading
+          : messages.login.submit}
       </Button>
     </form>
   );
