@@ -149,7 +149,7 @@ export default async function DashboardPage() {
       {/* ======================================================
           QUICK ACTIONS
       ====================================================== */}
-      <div className="mt-5 grid grid-cols-4 gap-2 sm:gap-3">
+      <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3">
         <Link
           href="/customers/new"
           className="flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
@@ -172,8 +172,7 @@ export default async function DashboardPage() {
           </span>
 
           <span className="text-[11px] font-bold leading-4 text-slate-800 sm:text-sm">
-            إضافة مشترى
-          </span>
+            إضافة عملية شراء</span>
         </Link>
 
         <Link
@@ -189,24 +188,6 @@ export default async function DashboardPage() {
           </span>
         </Link>
 
-        <Link
-          href="/payment-requests"
-          className="relative flex min-w-0 flex-col items-center justify-center gap-2 rounded-2xl border border-slate-100 bg-white px-1 py-4 text-center shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
-        >
-          {pendingRequestsCount > 0 ? (
-            <span className="absolute right-2 top-2 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white ring-2 ring-white">
-              {pendingRequestsCount > 99 ? '99+' : pendingRequestsCount}
-            </span>
-          ) : null}
-
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-50 text-blue-600">
-            <Icon icon={Inbox} size={21} />
-          </span>
-
-          <span className="text-[11px] font-bold leading-4 text-slate-800 sm:text-sm">
-            طلبات الدفعات
-          </span>
-        </Link>
       </div>
 
       {/* ======================================================

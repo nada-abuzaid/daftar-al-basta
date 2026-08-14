@@ -55,3 +55,16 @@ export function formatDisplayPhone(phone: string | null | undefined): string {
 
   return phone;
 }
+
+export function getSmsUrl(
+  phone: string | null | undefined,
+  message: string,
+): string | null {
+  const normalizedPhone = normalizeWhatsAppPhone(phone);
+
+  if (!normalizedPhone) {
+    return null;
+  }
+
+  return `sms:+${normalizedPhone}?body=${encodeURIComponent(message)}`;
+}

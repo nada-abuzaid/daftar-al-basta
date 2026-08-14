@@ -87,52 +87,6 @@ export function PurchaseForm({
           </p>
         ) : null}
       </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label
-            htmlFor="quantity"
-            className="mb-2 block text-sm font-semibold text-slate-800"
-          >
-            الكمية
-          </label>
-
-          <input
-            id="quantity"
-            name="quantity"
-            type="number"
-            min="0.01"
-            step="0.01"
-            defaultValue="1"
-            required
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="unit"
-            className="mb-2 block text-sm font-semibold text-slate-800"
-          >
-            الوحدة
-          </label>
-
-          <select
-            id="unit"
-            name="unit"
-            defaultValue="قطعة"
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="قطعة">قطعة</option>
-            <option value="كيلو">كيلو</option>
-            <option value="نصف كيلو">نصف كيلو</option>
-            <option value="ربع كيلو">ربع كيلو</option>
-            <option value="كيس">كيس</option>
-            <option value="علبة">علبة</option>
-          </select>
-        </div>
-      </div>
-
       <div>
         <label
           htmlFor="total_amount"
@@ -210,7 +164,7 @@ export function PurchaseForm({
         disabled={pending}
         className="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? 'جاري الحفظ...' : 'حفظ المشترى'}
+        {pending ? 'جاري الحفظ...' : 'حفظ'}
       </button>
     </form>
   );

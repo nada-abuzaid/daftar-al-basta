@@ -8,7 +8,7 @@ import {
   Wallet,
   User,
 } from 'lucide-react';
-
+import { SmsButton } from '@/components/sms/SmsButton';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { WhatsAppButton } from '@/components/whatsapp/WhatsAppButton';
 import { Alert } from '@/components/ui/Alert';
@@ -178,6 +178,7 @@ export default async function CustomerDetailPage({
             phone={formatDisplayPhone(customer.phone)}
             message={whatsappMessage}
           />
+          <SmsButton phone={customer.phone} message={whatsappMessage} />
           <Link
             href={`/customers/${customer.id}/edit`}
             className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-center text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
