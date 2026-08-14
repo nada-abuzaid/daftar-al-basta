@@ -19,7 +19,6 @@ import { Icon } from '@/components/ui/Icon';
 import { requireUser } from '@/lib/auth';
 import { messages } from '@/lib/messages/ar';
 import { getProfile } from '@/lib/queries/dashboard';
-import { CustomerAccountForm } from '@/components/customers/CustomerAccountForm';
 import { formatDisplayPhone } from '@/lib/utils/phone';
 import {
   getCustomerBalance,
@@ -29,8 +28,8 @@ import {
 } from '@/lib/queries/customers';
 import { formatCurrency, formatDate } from '@/lib/utils/format';
 import { buildWhatsAppStatement } from '@/lib/utils/whatsapp';
-import { CustomerPasswordCard } from '@/components/customers/CustomerPasswordCard';
 import { DeletePurchaseButton } from '@/components/transactions/DeletePurchaseButton';
+import { CustomerPasswordCard } from '@/components/customers/CustomerPasswordCard';
 
 type CustomerDetailPageProps = {
   params: Promise<{ id: string }>;
@@ -113,32 +112,12 @@ export default async function CustomerDetailPage({
               <dd className="mt-0.5 text-slate-800">{customer.notes}</dd>
             </div>
           ) : null}
+          <CustomerPasswordCard
+            customerId={customer.id}
+            hasStoredPassword={Boolean(customer.password_encrypted)}
+          />
         </dl>
       </Card>
-
-      <Card className="mb-3">
-        <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-900">
-          <Icon icon={User} size={16} className="text-blue-600" />
-          حساب دخول الزبون
-        </h2>
-
-        {customer.login_enabled && customer.password_hash ? (
-          <div className="space-y-3">
-            <Alert variant="success">هذا الزبون لديه حساب دخول مفعّل.</Alert>
-
-            <CustomerPasswordCard
-              customerId={customer.id}
-              hasStoredPassword={Boolean(customer.password_encrypted)}
-            />
-          </div>
-        ) : (
-          <CustomerAccountForm
-            customerId={customer.id}
-            defaultPhone={formatDisplayPhone(customer.phone)}
-          />
-        )}
-      </Card>
-
       <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         <StatCard
           label={messages.customerDetail.totalPurchases}

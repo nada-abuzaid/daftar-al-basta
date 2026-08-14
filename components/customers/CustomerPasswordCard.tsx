@@ -6,7 +6,6 @@ import {
   Copy,
   Eye,
   EyeOff,
-  KeyRound,
 } from 'lucide-react';
 
 import { getCustomerPasswordAction } from '@/lib/actions/customers';
@@ -66,74 +65,61 @@ export function CustomerPasswordCard({
 
   if (!hasStoredPassword) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-        <p className="text-sm font-medium text-amber-800">
-          كلمة المرور القديمة غير محفوظة للعرض.
-        </p>
+      <div className="mt-3 border-t border-slate-100 pt-3">
+        <div className="flex items-start justify-between gap-3">
+          <span className="text-sm text-slate-500">
+            كلمة المرور
+          </span>
 
-        <p className="mt-1 text-xs leading-5 text-amber-700">
-          هذا غالبًا حساب تم إنشاؤه قبل تفعيل ميزة حفظ كلمة
-          المرور المشفرة.
-        </p>
+          <span className="text-left text-xs text-amber-600">
+            غير متاحة للعرض
+          </span>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-3">
-      <div className="flex items-center gap-2">
-        <Icon
-          icon={KeyRound}
-          size={17}
-          className="text-blue-600"
-        />
-
-        <p className="text-sm font-bold text-slate-900">
+    <div className="mt-3 border-t border-slate-100 pt-3">
+      <div className="flex items-center justify-between gap-3">
+        <span className="shrink-0 text-sm text-slate-500">
           كلمة المرور
-        </p>
-      </div>
+        </span>
 
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-blue-100 bg-white p-3">
-        <code
-          dir="ltr"
-          className="min-w-0 whitespace-nowrap font-bold tracking-wide text-blue-600"
-        >
-          {visible && password
-            ? password
-            : '••••••••••••'}
-        </code>
+        <div className="flex min-w-0 items-center gap-2">
+          <code
+            dir="ltr"
+            className="min-w-0 whitespace-nowrap text-sm font-semibold tracking-wide text-slate-800"
+          >
+            {visible && password
+              ? password
+              : '••••••••••••'}
+          </code>
 
-        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={handleReveal}
             disabled={loading}
-            className="flex h-9 items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 text-xs font-bold text-blue-600 transition hover:bg-blue-100 disabled:opacity-50"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-blue-50 px-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-100 disabled:opacity-50"
           >
             <Icon
               icon={visible ? EyeOff : Eye}
-              size={16}
+              size={14}
             />
-
-            {loading
-              ? 'جاري التحميل'
-              : visible
-                ? 'إخفاء'
-                : 'إظهار'}
           </button>
 
-          {password ? (
+          {password && visible ? (
             <button
               type="button"
               onClick={handleCopy}
-              className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 text-xs font-bold text-slate-600 transition hover:bg-slate-100"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg bg-slate-50 px-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100"
             >
               <Icon
                 icon={copied ? Check : Copy}
-                size={16}
+                size={14}
               />
 
-              {copied ? 'تم' : 'نسخ'}
+              {copied ? 'تم' : ''}
             </button>
           ) : null}
         </div>
