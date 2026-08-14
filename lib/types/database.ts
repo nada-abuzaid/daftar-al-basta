@@ -100,8 +100,6 @@ export type Database = {
           owner_id: string;
           customer_id: string;
           item_name: string;
-          quantity: number | null;
-          unit: string | null;
           total_amount: number;
           notes: string | null;
           purchase_date: string | null;
@@ -113,8 +111,6 @@ export type Database = {
           owner_id: string;
           customer_id: string;
           item_name: string;
-          quantity?: number | null;
-          unit?: string | null;
           total_amount: number;
           notes?: string | null;
           purchase_date?: string | null;
@@ -126,8 +122,6 @@ export type Database = {
           owner_id?: string;
           customer_id?: string;
           item_name?: string;
-          quantity?: number | null;
-          unit?: string | null;
           total_amount?: number;
           notes?: string | null;
           purchase_date?: string | null;

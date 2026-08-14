@@ -69,8 +69,6 @@ export const messages = {
   purchase: {
     title: 'إضافة عملية شراء',
     itemName: 'اسم الصنف',
-    quantity: 'الكمية',
-    unit: 'الوحدة',
     totalAmount: 'المبلغ الإجمالي',
     notes: 'ملاحظات',
     date: 'تاريخ الشراء',

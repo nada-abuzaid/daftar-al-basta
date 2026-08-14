@@ -205,9 +205,6 @@ export default async function CustomerDetailPage({
                     <p className="font-semibold text-slate-900">
                       {purchase.item_name}
                     </p>
-                    <p className="text-sm text-slate-500">
-                      {purchase.quantity} {purchase.unit}
-                    </p>
                     <p className="mt-0.5 text-xs text-slate-400">
                       {formatDate(purchase.purchase_date)}
                     </p>

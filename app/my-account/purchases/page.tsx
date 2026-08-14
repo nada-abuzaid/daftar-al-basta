@@ -35,7 +35,7 @@ export default async function CustomerPurchasesPage() {
   const { data, error } = await admin
     .from('purchases')
     .select(
-      'id, item_name, quantity, unit, total_amount, notes, purchase_date',
+      'id, item_name, total_amount, notes, purchase_date',
     )
     .eq('customer_id', customer.id)
     .eq('owner_id', customer.owner_id)
@@ -74,10 +74,6 @@ export default async function CustomerPurchasesPage() {
                 <div className="min-w-0">
                   <p className="font-bold text-slate-900">
                     {purchase.item_name}
-                  </p>
-
-                  <p className="mt-0.5 text-sm text-slate-500">
-                    {purchase.quantity} {purchase.unit}
                   </p>
 
                   <p

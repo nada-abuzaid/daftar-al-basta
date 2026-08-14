@@ -164,7 +164,7 @@ export function PurchaseForm({
         disabled={pending}
         className="w-full rounded-xl bg-blue-600 px-4 py-3.5 font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:opacity-60"
       >
-        {pending ? 'جاري الحفظ...' : 'حفظ'}
+        {pending ? 'جاري الحفظ...' : 'حفظ الشراء'}
       </button>
     </form>
   );
