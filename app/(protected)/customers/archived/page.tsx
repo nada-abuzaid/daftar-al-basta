@@ -30,11 +30,16 @@ export default async function ArchivedCustomersPage() {
       {customers.length === 0 ? (
         <EmptyState title={messages.customers.emptyArchived} />
       ) : (
-        <div className="space-y-2">
+        <div className="grid gap-2">
           {customers.map((customer) => (
-            <Link key={customer.id} href={`/customers/${customer.id}`}>
+            <Link
+              key={customer.id}
+              href={`/customers/${customer.id}`}
+              className="block"
+            >
               <Card interactive>
                 <p className="font-semibold text-slate-900">{customer.name}</p>
+
                 {customer.phone ? (
                   <p className="text-sm text-slate-500" dir="ltr">
                     {formatDisplayPhone(customer.phone)}
