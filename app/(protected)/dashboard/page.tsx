@@ -10,7 +10,8 @@ import {
 } from 'lucide-react';
 
 import { PageContainer } from '@/components/layout/PageContainer';
-import { Card } from '@/components/ui/Card';
+import { LogOut } from 'lucide-react';
+import { logoutAction } from '@/lib/actions/auth';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Icon } from '@/components/ui/Icon';
 import { requireUser } from '@/lib/auth';
@@ -54,7 +55,14 @@ export default async function DashboardPage() {
           {/* subtle background glow */}
           <div className="pointer-events-none absolute -left-20 top-4 h-56 w-56 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -right-16 bottom-0 h-48 w-48 rounded-full bg-blue-300/20 blur-3xl" />
-
+          <form action={logoutAction} className="absolute right-4 top-4 z-10">
+            <button
+              type="submit"
+              className="flex items-center gap-2 rounded-xl bg-white text-blue-600 px-3.5 py-1 text-sm font-semibold transition hover:bg-blue-700"
+            >
+              <Icon icon={LogOut} size={17} />
+            </button>
+          </form>
           <div className="relative mx-auto flex max-w-xl flex-col items-center text-center">
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 shadow-lg ring-1 ring-white/20 backdrop-blur-sm">
               <Icon icon={Wallet} size={34} className="text-white" />
@@ -172,7 +180,8 @@ export default async function DashboardPage() {
           </span>
 
           <span className="text-[11px] font-bold leading-4 text-slate-800 sm:text-sm">
-            إضافة عملية شراء</span>
+            إضافة عملية شراء
+          </span>
         </Link>
 
         <Link
@@ -187,7 +196,6 @@ export default async function DashboardPage() {
             الزبائن
           </span>
         </Link>
-
       </div>
 
       {/* ======================================================

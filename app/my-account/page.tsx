@@ -104,7 +104,6 @@ export default async function MyAccountPage() {
     <div className="min-h-screen bg-slate-50">
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400 pb-20 text-white">
-        {' '}
         {/* زخارف */}
         <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-white/10" />

@@ -94,7 +94,7 @@ export const messages = {
     },
   },
   whatsapp: {
-    label: 'إرسال كشف عبر واتساب',
+    label: 'إرسال واتساب',
     noPhone: 'لا يوجد رقم هاتف صالح',
   },
   common: {
