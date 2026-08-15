@@ -1,36 +1,53 @@
-"use client";
+'use client';
 
-import { useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 
-import { messages } from "@/lib/messages/ar";
-import { Input } from "@/components/ui/Input";
+import { messages } from '@/lib/messages/ar';
+import { Input } from '@/components/ui/Input';
 
 export function CustomerSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const currentQuery = searchParams.get("q") ?? "";
+
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      const value = query.trim();
+
+      if (value) {
+        params.set('q', value);
+      } else {
+        params.delete('q');
+      }
+
+      const currentQuery = searchParams.get('q') ?? '';
+      if (value === currentQuery) {
+        return;
+      }
+
+      const queryString = params.toString();
+
+      router.replace(queryString ? `/customers?${queryString}` : '/customers', {
+        scroll: false,
+      });
+    }, 300);
+
+    return () => clearTimeout(timeout);
+  }, [query, router, searchParams]);
 
   return (
     <Input
       name="q"
       label="بحث"
-      defaultValue={currentQuery}
+      value={query}
       placeholder={messages.customers.searchPlaceholder}
       onChange={(event) => {
-        const value = event.target.value;
-        startTransition(() => {
-          const params = new URLSearchParams(searchParams.toString());
-          if (value.trim()) {
-            params.set("q", value);
-          } else {
-            params.delete("q");
-          }
-          router.replace(`/customers?${params.toString()}`);
-        });
+        setQuery(event.target.value);
       }}
-      disabled={isPending}
+      autoComplete="off"
     />
   );
 }
